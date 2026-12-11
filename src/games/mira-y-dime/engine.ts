@@ -15,6 +15,7 @@ import { copy } from './copy';
 import { BUILTIN_OBJECTS, type GameObject } from './objects';
 import { createRound, initialBank, nextBank, planSession, unitPhrase, type Round } from './rules';
 import { loadSettings, normalizeSettings, saveSettings, type MiraSettings } from './storage';
+import { expectedKey, sameKey, usesSpace, type TypedKey } from './typing';
 
 export type Screen = 'home' | 'game' | 'end';
 export type Phase = 'showing' | 'answering' | 'helping' | 'solved' | 'saying';
@@ -29,10 +30,14 @@ export interface MiraState {
   round: Round | null;
   phase: Phase;
   placed: number;
+  /** Letters of the current unit already typed on a keyboard. */
+  typed: number;
+  /** True while help is pointing at the next key to press. */
+  keyHint: boolean;
   bank: string[];
   misses: number;
   pulseValue: string | null;
-  shake: { value: string; nonce: number } | null;
+  shake: { value: string; nonce: number; slot: boolean } | null;
   hopping: boolean;
   mood: Mood;
   saidCount: number;
@@ -76,6 +81,8 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
     round: null,
     phase: 'showing',
     placed: 0,
+    typed: 0,
+    keyHint: false,
     bank: [],
     misses: 0,
     pulseValue: null,
@@ -197,6 +204,8 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
     state.round = null;
     state.phase = 'solved';
     state.placed = 0;
+    state.typed = 0;
+    state.keyHint = false;
     state.bank = [];
     state.misses = 0;
     state.pulseValue = null;
@@ -243,6 +252,34 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
     }
   }
 
+  function typeKey(input: TypedKey): void {
+    const { round } = state;
+    if (state.phase !== 'answering' || !round) return;
+    if (input.kind === 'space' && !usesSpace(round.mode)) return;
+    const unit = round.units[state.placed];
+    const expected = expectedKey(round.units, round.mode, state.placed, state.typed);
+    if (unit === undefined || !expected) return;
+
+    if (!sameKey(input, expected)) {
+      roundAttempts += 1;
+      handleMistake(round, input.kind === 'letter' ? input.letter : ' ', true);
+      return;
+    }
+
+    state.keyHint = false;
+    state.pulseValue = null;
+    state.misses = 0;
+    if (input.kind === 'letter') {
+      state.typed += 1;
+      if (expectedKey(round.units, round.mode, state.placed, state.typed)) {
+        if (state.settings.sound) playCount(state.typed);
+        return;
+      }
+    }
+    roundAttempts += 1;
+    handleCorrect(round, unit, Math.max(0, state.bank.indexOf(unit)));
+  }
+
   function confirmSaid(said: boolean): void {
     if (state.phase !== 'saying') return;
     void finishRound(said);
@@ -264,6 +301,8 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
     });
     state.phase = 'showing';
     state.placed = 0;
+    state.typed = 0;
+    state.keyHint = false;
     state.bank = initialBank(round.units, round.bankSize, random);
     state.misses = 0;
     roundAttempts = 0;
@@ -286,6 +325,8 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
   function handleCorrect(round: Round, value: string, position: number): void {
     const errors = state.misses;
     state.placed += 1;
+    state.typed = 0;
+    state.keyHint = false;
     state.misses = 0;
     state.pulseValue = null;
     state.shake = null;
@@ -372,12 +413,12 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
     }
   }
 
-  function handleMistake(round: Round, value: string): void {
+  function handleMistake(round: Round, value: string, fromKey = false): void {
     if (state.settings.sound) playError();
     errorCount += 1;
     state.misses += 1;
     const nonce = ++shakeNonce;
-    state.shake = { value, nonce };
+    state.shake = { value, nonce, slot: fromKey };
 
     track('answer', {
       game: 'mira-y-dime',
@@ -397,13 +438,13 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
     }, TIMING.shake);
 
     if (state.misses >= MISSES_BEFORE_HELP) {
-      void runHelp(round);
+      void runHelp(round, fromKey);
     } else {
       void say(copy.voice.almost);
     }
   }
 
-  async function runHelp(round: Round): Promise<void> {
+  async function runHelp(round: Round, fromKey: boolean): Promise<void> {
     const id = roundId;
     const next = round.units[state.placed];
     if (!next) return;
@@ -423,9 +464,16 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
     if (isStale(id)) return;
 
     state.pulseValue = next;
+    state.keyHint = fromKey;
+    let hint = unitPhrase(next);
+    if (fromKey) {
+      const expected = expectedKey(round.units, round.mode, state.placed, state.typed);
+      if (expected?.kind === 'space') hint = copy.voice.space;
+      else if (expected) hint = unitPhrase([...next][state.typed]!);
+    }
     await sayWithin(copy.voice.next, TIMING.speechCap);
     if (isStale(id)) return;
-    await Promise.all([sayWithin(unitPhrase(next), TIMING.speechCap), sleep(TIMING.helpStep)]);
+    await Promise.all([sayWithin(hint, TIMING.speechCap), sleep(TIMING.helpStep)]);
     if (isStale(id)) return;
 
     state.misses = 0;
@@ -464,6 +512,7 @@ export function createMiraEngine(dependencies: EngineDependencies = {}) {
     dispose,
     repeatQuestion,
     choosePiece,
+    typeKey,
     confirmSaid,
     updateSettings,
   };

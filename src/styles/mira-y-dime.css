@@ -357,6 +357,21 @@
   line-height: 1.45;
 }
 
+.keyboard-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0 0.75rem;
+  color: var(--color-muted);
+  font-family: var(--font-adult);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.keyboard-note svg {
+  flex: none;
+}
+
 /* Ronda */
 
 .round {
@@ -536,6 +551,46 @@
   animation: mira-land 0.35s ease-out;
 }
 
+.slot.is-nudged {
+  animation: mira-nudge 0.18s ease-in-out;
+}
+
+.slot__typing {
+  white-space: nowrap;
+}
+
+.slot__rest--hidden {
+  visibility: hidden;
+}
+
+.slot__hint {
+  display: inline-block;
+  color: var(--mira-dark);
+  animation: mira-pulse 1.1s ease-in-out 3;
+}
+
+/* Space between two words: reserved gap, drawn only while it is the key to press. */
+.slot-space {
+  align-self: flex-end;
+  inline-size: 20px;
+  block-size: 10px;
+  margin-block-end: 8px;
+  margin-inline: -3px;
+  border: 3px solid var(--mira-dark);
+  border-block-start: 0;
+  border-radius: 0 0 4px 4px;
+  visibility: hidden;
+}
+
+.slot-space.is-active {
+  visibility: visible;
+}
+
+.slot-space.is-active.is-hint {
+  border-color: var(--color-gold-dark);
+  animation: mira-pulse 1.1s ease-in-out 3;
+}
+
 .table--words .slot {
   font-size: 24px;
 }
@@ -612,11 +667,31 @@
 
 .said-button {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.4rem;
   min-height: 96px;
   font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+}
+
+.said-button__label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Small drawn key: tells which physical key presses this button. */
+.keycap {
+  display: grid;
+  min-inline-size: 34px;
+  block-size: 26px;
+  place-items: center;
+  padding-inline: 6px;
+  border: 2px solid currentColor;
+  border-block-end-width: 4px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 60%);
 }
 
 .said-button--yes {
@@ -955,6 +1030,9 @@
   .mira-game .piece.is-pulsing,
   .mira-game .piece.is-nudged,
   .mira-game .slot.is-landing,
+  .mira-game .slot.is-nudged,
+  .mira-game .slot__hint,
+  .mira-game .slot-space,
   .mira-game .picture.is-done,
   .mira-game .end__buttons,
   .mira-game .button,

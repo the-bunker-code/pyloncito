@@ -41,14 +41,27 @@ export const DEFAULT_SETTINGS: MiradasSettings = Object.freeze({
 
 const gameStorage = createStorage('miradas');
 
+const NAME_SEGMENTER =
+  typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('es', { granularity: 'grapheme' })
+    : null;
+
+const FORBIDDEN_NAME_CHARACTERS = /(?!\u200D)[\p{Cc}\p{Cf}]/gu;
+
+function truncateGraphemes(value: string, limit: number): string {
+  const graphemes = NAME_SEGMENTER
+    ? Array.from(NAME_SEGMENTER.segment(value), (part) => part.segment)
+    : Array.from(value);
+  return graphemes.slice(0, limit).join('');
+}
+
 export function cleanName(value: unknown, fallback: string): string {
   if (typeof value !== 'string') return fallback;
-  const printable = Array.from(value).filter((character) => {
-    const code = character.charCodeAt(0);
-    return code > 31 && code !== 127;
-  });
-  const text = printable.join('').trim().slice(0, ADULTS.nameMaxLength);
-  return text || fallback;
+
+  const text = value.normalize('NFC').replace(FORBIDDEN_NAME_CHARACTERS, '').trim();
+  const limited = truncateGraphemes(text, ADULTS.nameMaxLength).trim();
+
+  return limited || fallback;
 }
 
 export function normalizeSettings(raw: unknown): MiradasSettings {
@@ -71,14 +84,40 @@ export function normalizeSettings(raw: unknown): MiradasSettings {
   };
 }
 
+const SESSION_DATE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?Z$/;
+
+function isValidSessionDate(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const match = SESSION_DATE.exec(value);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hours = Number(match[4]);
+  const minutes = Number(match[5]);
+  const seconds = Number(match[6]);
+  const date = new Date(Date.UTC(year, month - 1, day, hours, minutes, seconds));
+
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day &&
+    date.getUTCHours() === hours &&
+    date.getUTCMinutes() === minutes &&
+    date.getUTCSeconds() === seconds
+  );
+}
+
 export function normalizeSessions(raw: unknown): SavedSession[] {
   if (!Array.isArray(raw)) return [];
 
+  const items = raw.slice(-MAX_SAVED_SESSIONS * 2);
   const sessions: SavedSession[] = [];
-  for (const item of raw) {
+  for (const item of items) {
     if (!isPlainRecord(item)) continue;
     const { date, level, stars, avgLook } = item;
-    if (typeof date !== 'string' || Number.isNaN(Date.parse(date))) continue;
+    if (!isValidSessionDate(date)) continue;
     if (!LEVEL_IDS.includes(level as LevelId)) continue;
     if (!Number.isInteger(stars) || (stars as number) < 0 || (stars as number) > 999) continue;
 

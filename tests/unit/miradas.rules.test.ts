@@ -14,8 +14,10 @@ import {
 } from '../../src/games/miradas/config';
 import {
   averageLook,
+  chartHeight,
   drawCard,
   formatClock,
+  formatSeconds,
   pickOptions,
   remainingMs,
   secondsBetween,
@@ -78,6 +80,17 @@ describe('miradas rules', () => {
     expect(pickOptions('happy', ['happy'], createRandom(1))).toEqual(['happy']);
   });
 
+  it('pickOptions places the correct emotion on both sides roughly equally', () => {
+    const ids = CARDS_BY_LEVEL[3].map((card) => card.id);
+    const total = 10_000;
+    let left = 0;
+    for (let seed = 1; seed <= total; seed += 1) {
+      const options = pickOptions('happy', ids, createRandom(seed));
+      if (options.indexOf('happy') === 0) left += 1;
+    }
+    expect(Math.abs(left / total - 0.5)).toBeLessThan(0.02);
+  });
+
   it('remainingMs never goes below zero and formatClock rounds up', () => {
     expect(remainingMs(10, 100)).toBe(90);
     expect(remainingMs(500, 100)).toBe(0);
@@ -100,6 +113,22 @@ describe('miradas rules', () => {
     expect(teamStars([2, 1, 0])).toBe(3);
     expect(secondsBetween(1000, 3460)).toBe(2.5);
     expect(secondsBetween(5000, 1000)).toBe(0);
+  });
+
+  it('formatSeconds uses the Spanish decimal separator', () => {
+    expect(formatSeconds(null)).toBe('');
+    expect(formatSeconds(1)).toBe('1');
+    expect(formatSeconds(1.5)).toBe('1,5');
+    expect(formatSeconds(Number.NaN)).toBe('');
+  });
+
+  it('chartHeight keeps bars inside the chart', () => {
+    expect(chartHeight(null, 10)).toBe(0);
+    expect(chartHeight(0, 10)).toBe(0);
+    expect(chartHeight(5, 10)).toBe(50);
+    expect(chartHeight(1, 100)).toBe(4);
+    expect(chartHeight(20, 10)).toBe(100);
+    expect(chartHeight(5, Number.NaN)).toBe(100);
   });
 });
 
@@ -133,6 +162,6 @@ describe('miradas config', () => {
   it('finds the image of a card and rejects unknown ones', () => {
     expect(imageOf('bubbles')).toBe('/miradas/burbujas.svg');
     expect(imageOf('happy')).toBe('/miradas/feliz.svg');
-    expect(() => imageOf('nope')).toThrow('Tarjeta desconocida: nope');
+    expect(() => imageOf('nope')).toThrow('Unknown card: nope');
   });
 });

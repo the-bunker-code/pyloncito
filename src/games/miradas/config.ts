@@ -75,10 +75,14 @@ export const LEVEL_ICONS: Record<LevelId, IconName> = {
 export const LEVEL_IDS = [1, 2, 3] as const satisfies readonly LevelId[];
 export const ADULT_COUNTS = [1, 2, 3] as const satisfies readonly AdultCount[];
 
-export function imageOf(cardId: string): string {
-  const card = Object.values(CARDS_BY_LEVEL)
+const IMAGE_BY_ID = new Map<string, string>(
+  Object.values(CARDS_BY_LEVEL)
     .flat()
-    .find((entry) => entry.id === cardId);
-  if (!card) throw new Error(`Tarjeta desconocida: ${cardId}`);
-  return card.image;
+    .map((card) => [card.id, card.image]),
+);
+
+export function imageOf(cardId: string): string {
+  const image = IMAGE_BY_ID.get(cardId);
+  if (!image) throw new Error(`Unknown card: ${cardId}`);
+  return image;
 }

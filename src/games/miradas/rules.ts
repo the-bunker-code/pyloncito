@@ -1,4 +1,5 @@
 import { shuffle as shuffleWith, type Random } from '../../lib/random';
+import { CHOICE_COUNT } from './config';
 
 export function shuffle<T>(items: readonly T[], random: Random): T[] {
   return shuffleWith(random, items);
@@ -37,8 +38,8 @@ export function pickOptions(
   const others = emotionIds.filter((id) => id !== correctId);
   if (others.length === 0) return [correctId];
 
-  const other = others[Math.floor(random() * others.length)]!;
-  return shuffle([correctId, other], random);
+  const alternatives = shuffle(others, random).slice(0, Math.max(0, CHOICE_COUNT - 1));
+  return shuffle([correctId, ...alternatives], random);
 }
 
 export function remainingMs(elapsedMs: number, durationMs: number): number {
@@ -64,4 +65,15 @@ export function teamStars(starsByAdult: readonly number[]): number {
 
 export function secondsBetween(fromMs: number, toMs: number): number {
   return Math.round(Math.max(0, toMs - fromMs) / 100) / 10;
+}
+
+export function formatSeconds(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return '';
+  return new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(value);
+}
+
+export function chartHeight(value: number | null, maxValue: number): number {
+  if (value === null || !Number.isFinite(value) || value <= 0) return 0;
+  const scale = Number.isFinite(maxValue) ? Math.max(1, maxValue) : 1;
+  return Math.min(100, Math.max(4, Math.round((value / scale) * 100)));
 }

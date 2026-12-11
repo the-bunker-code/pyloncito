@@ -9,6 +9,7 @@ import { teamStars } from '../../../games/miradas/rules';
 
 const props = defineProps<{ state: MiradasState }>();
 const total = computed(() => teamStars(props.state.stars));
+const totalLabel = computed(() => `${copy.aria.stars}: ${total.value}`);
 defineEmits<{ home: [] }>();
 </script>
 
@@ -16,7 +17,7 @@ defineEmits<{ home: [] }>();
   <section id="miradas-screen-end" class="screen screen--end" tabindex="-1">
     <div class="miradas-end">
       <div class="miradas-end__mascot"><Mascot mood="happy" /></div>
-      <p class="miradas-end__total" :aria-label="copy.aria.stars">
+      <p class="miradas-end__total" :aria-label="totalLabel">
         <Icon name="star" :size="56" :stroke-width="2" />
         <span>{{ total }}</span>
       </p>

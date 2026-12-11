@@ -69,7 +69,7 @@ test('al terminar la espera se detiene y espera el toque sin fallo', async ({ pa
   expect(stopped).toMatchObject({ phase: 'waiting', round: 1, stars: 0 });
   expect(stopped.cardTitle).toBe(first);
   await expect(page.locator('#miradas-screen-round .sr-only[role="status"]')).toHaveText(
-    'Tiempo cumplido. ¿Quién te miró?',
+    'Tiempo cumplido. ¿Quién me miró?',
   );
   const phrases = await spoken(page);
   expect(phrases.at(-1)).toBe('uno…');
@@ -85,7 +85,9 @@ test('nivel 3: girar, elegir emoción y seguir', async ({ page }) => {
   await countAndWait(page);
   await look(page);
 
-  await expect(page.getByText('Gira la pantalla hacia ella', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Gira la pantalla hacia el niño o la niña', { exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Listo', exact: true }).click();
   await runUntil(page, (state) => state.phase === 'choose');
   expect((await snapshot(page)).options).toHaveLength(2);

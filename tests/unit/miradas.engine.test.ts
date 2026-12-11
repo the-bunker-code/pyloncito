@@ -311,7 +311,7 @@ describe('miradas engine: nivel 3', () => {
 
     expect(engine.state.phase).toBe('modeled');
     expect(engine.state.stars).toEqual([1, 0, 0]);
-    expect(spoken.at(-1)).toMatch(/^Está /);
+    expect(spoken.at(-1)).toMatch(/^(Está (feliz|triste)|Se (sorprendió|enojó))$/);
   });
 
   it('ignores an emotion that is not on screen', async () => {

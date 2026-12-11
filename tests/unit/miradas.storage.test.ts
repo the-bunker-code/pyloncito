@@ -63,6 +63,20 @@ describe('miradas storage', () => {
     expect(cleanName('x'.repeat(50), 'y').length).toBe(20);
   });
 
+  it('cleanName removes bidi and zero-width characters', () => {
+    expect(cleanName('a\u202Eb', 'x')).toBe('ab');
+    expect(cleanName('\u202AAna\u202C', 'x')).toBe('Ana');
+    expect(cleanName('a\u200Bb', 'x')).toBe('ab');
+    expect(cleanName('\uFEFFAna', 'x')).toBe('Ana');
+  });
+
+  it('cleanName normalizes accents and counts graphemes', () => {
+    expect(cleanName('e\u0301', 'x')).toBe('é');
+    expect(cleanName('👨‍👩‍👧', 'x')).toBe('👨‍👩‍👧');
+    const repeated = cleanName('👍'.repeat(30), 'x');
+    expect(Array.from(repeated)).toHaveLength(20);
+  });
+
   it('keeps old settings when lookWindow is missing', () => {
     window.localStorage.setItem(
       `juegos:miradas:${SETTINGS_KEY}`,
@@ -138,6 +152,9 @@ describe('miradas storage', () => {
     expect(result[1]).toEqual({ ...good, avgLook: null });
     expect(result[2]).toEqual({ ...good, avgLook: null });
     expect(normalizeSessions({ no: 'lista' })).toEqual([]);
+
+    expect(normalizeSessions([{ ...good, date: '2026-02-31T10:00:00.000Z' }])).toEqual([]);
+    expect(normalizeSessions([{ ...good, date: '2026-10-24T10:00:00+01:00' }])).toEqual([]);
   });
 
   it('keeps only the most recent sessions', () => {

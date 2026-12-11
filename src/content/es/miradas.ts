@@ -4,7 +4,8 @@ export const copy = {
   title: 'Miradas',
   subtitle: 'Un juego tranquilo para mirar y compartir.',
   greeting: '¡Hola! ¿Empezamos?',
-  adultNote: 'El adulto maneja el conteo. En la espera, la niña ve el aro y toca quién la miró.',
+  adultNote:
+    'El adulto maneja el conteo. En la espera, el niño o la niña toca la cara de quien le miró.',
   levels: {
     1: {
       name: 'Nivel 1',
@@ -18,8 +19,8 @@ export const copy = {
     },
     3: {
       name: 'Nivel 3',
-      topic: '¿Cómo estoy?',
-      hint: 'Pon una emoción con la cara y ella elige.',
+      topic: '¿Cómo está?',
+      hint: 'Pon una emoción con la cara y deja que elija.',
     },
   },
   cards: {
@@ -28,10 +29,10 @@ export const copy = {
       instruction: 'Sopla burbujas cuando te busque con la mirada',
     },
     song: { title: 'Canción', instruction: 'Canta un pedacito de su canción favorita' },
-    plane: { title: 'Avión', instruction: 'Levántala como avión' },
+    plane: { title: 'Avión', instruction: 'Juega a que vuela como avión' },
     block: { title: 'Bloque', instruction: 'Dale un bloque para su torre' },
-    applause: { title: 'Aplausos', instruction: 'Aplaude y celebra con ella' },
-    tickles: { title: 'Cosquillas', instruction: 'Hazle cosquillas suaves' },
+    applause: { title: 'Aplausos', instruction: 'Aplaude y celebra juntos' },
+    tickles: { title: 'Cosquillas', instruction: 'Haz cosquillas suaves' },
     tongue: { title: 'Lengua', instruction: 'Saca la lengua' },
     kiss: { title: 'Beso', instruction: 'Pon boca de beso' },
     wide: { title: 'Ojos grandes', instruction: 'Abre mucho los ojos y la boca' },
@@ -39,14 +40,14 @@ export const copy = {
     teeth: { title: 'Dientes', instruction: 'Muestra los dientes sonriendo' },
     happy: { title: 'Feliz', instruction: 'Pon cara de feliz' },
     sad: { title: 'Triste', instruction: 'Pon cara de triste' },
-    surprised: { title: 'Sorprendido', instruction: 'Pon cara de sorprendido' },
-    angry: { title: 'Enojado', instruction: 'Pon cara de enojado' },
+    surprised: { title: 'Sorpresa', instruction: 'Pon cara de sorpresa' },
+    angry: { title: 'Enojo', instruction: 'Pon cara de enojo' },
   },
   emotions: {
     happy: { word: 'Feliz', cheer: '¡Feliz!', model: 'Está feliz' },
     sad: { word: 'Triste', cheer: '¡Triste!', model: 'Está triste' },
-    surprised: { word: 'Sorprendido', cheer: '¡Sorprendido!', model: 'Está sorprendido' },
-    angry: { word: 'Enojado', cheer: '¡Enojado!', model: 'Está enojado' },
+    surprised: { word: 'Sorpresa', cheer: '¡Sorpresa!', model: 'Se sorprendió' },
+    angry: { word: 'Enojo', cheer: '¡Enojo!', model: 'Se enojó' },
   },
   round: {
     count: 'Contar',
@@ -54,7 +55,7 @@ export const copy = {
     whoLooked: '¿Quién me miró?',
     giveReward: 'Dale el premio',
     faceReward: 'Espera a ver si te imita. No se lo pidas',
-    turnScreen: 'Gira la pantalla hacia ella',
+    turnScreen: 'Gira la pantalla hacia el niño o la niña',
     ready: 'Listo',
     next: 'Siguiente',
     finish: 'Terminar',
@@ -72,8 +73,8 @@ export const copy = {
   status: {
     card: (title: string, instruction: string): string => `${title}. ${instruction}`,
     counting: 'Contando',
-    waiting: 'Esperando que toque quién lo miró',
-    waitOver: 'Tiempo cumplido. ¿Quién te miró?',
+    waiting: 'Esperando que toque la cara de quien le miró',
+    waitOver: 'Tiempo cumplido. ¿Quién me miró?',
     looked: 'Estrella sumada',
     turn: 'Gira la pantalla',
     choose: 'Elige cómo está',
@@ -83,7 +84,7 @@ export const copy = {
     title: '¡Terminamos!',
     teamTotal: (stars: number): string =>
       stars === 1 ? '1 estrella del equipo' : `${stars} estrellas del equipo`,
-    perAdult: 'Estrellas de cada uno',
+    perAdult: 'Estrellas por adulto',
   },
   progress: {
     title: 'Progreso',
@@ -102,7 +103,7 @@ export const copy = {
     voice: 'Voz',
     sound: 'Sonidos',
     lookWindow: 'Espera de mirada',
-    lookWindowHint: 'Cuánto esperar antes de pasar la tarjeta.',
+    lookWindowHint: 'Cuánto dura la espera de la mirada.',
     seconds: (value: number): string => `${value} s`,
     yes: 'Sí',
     no: 'No',
