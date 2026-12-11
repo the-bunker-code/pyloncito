@@ -4,6 +4,7 @@ import AppButton from '../../ui/AppButton.vue';
 import ConfirmDialog from '../../ui/ConfirmDialog.vue';
 import Icon from '../../ui/Icon.vue';
 import { copy } from '../../../games/miradas/copy';
+import { chartHeight, formatSeconds } from '../../../games/miradas/rules';
 import type { SavedSession } from '../../../games/miradas/storage';
 
 const props = defineProps<{ sessions: readonly SavedSession[] }>();
@@ -17,19 +18,12 @@ const dateFormat = new Intl.DateTimeFormat('es', {
   minute: '2-digit',
 });
 
+const maxAverage = computed(() => Math.max(1, ...props.sessions.map((item) => item.avgLook ?? 0)));
+
 const recent = computed(() =>
   props.sessions.slice(-12).map((session) => ({
     ...session,
-    height:
-      session.avgLook === null
-        ? 0
-        : Math.max(
-            4,
-            Math.round(
-              (session.avgLook / Math.max(1, ...props.sessions.map((item) => item.avgLook ?? 0))) *
-                100,
-            ),
-          ),
+    height: chartHeight(session.avgLook, maxAverage.value),
   })),
 );
 
@@ -43,7 +37,7 @@ const rows = computed(() =>
 );
 
 function lookText(seconds: number | null): string {
-  return seconds === null ? copy.progress.noLooks : `${String(seconds).replace('.', ',')} s`;
+  return seconds === null ? copy.progress.noLooks : `${formatSeconds(seconds)} s`;
 }
 
 function confirmClear(): void {
@@ -67,7 +61,7 @@ function confirmClear(): void {
         <ol>
           <li v-for="(session, index) in recent" :key="index">
             <span class="miradas-chart__value">
-              {{ session.avgLook === null ? '–' : String(session.avgLook).replace('.', ',') }}
+              {{ session.avgLook === null ? '–' : formatSeconds(session.avgLook) }}
             </span>
             <span class="miradas-chart__bar" :style="{ '--h': `${session.height}%` }"></span>
           </li>

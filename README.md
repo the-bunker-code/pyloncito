@@ -83,10 +83,10 @@ hasta que cambies su estado.
 ## Cómo funciona Miradas
 
 Juego de atención compartida para niñas y niños de 3 a 5 años. El adulto cuenta
-“tres… dos… uno…”; aparece un aro con la espera y el niño toca la cara/color de quien lo
-miró. La voz dice el nombre del adulto elegido. Una sesión dura 5 minutos y no hay
+“tres… dos… uno…”; aparece un aro con la espera y el niño o la niña toca la cara de quien
+le miró. La voz dice el nombre del adulto elegido. Una sesión dura 5 minutos y no hay
 fracaso: sin sonido de error ni mensajes de falla. El adulto maneja el conteo; durante la
-espera, el niño ve el aro y toca quién lo miró.
+espera, el niño o la niña ve el aro y toca la cara de quien le miró.
 
 - Tres niveles: premio junto a la cara, muecas y emociones.
 - De 1 a 3 adultos, cada uno con su color, su nombre y una cara Fluent Emoji.
@@ -99,6 +99,16 @@ espera, el niño ve el aro y toca quién lo miró.
 - Tarjetas y avatares con ilustraciones Fluent Emoji de Microsoft, en `public/miradas/`.
 - Reglas puras en `src/games/miradas/rules.ts`; motor con esperas cancelables en
   `engine.ts`; textos en `src/content/es/miradas.ts`.
+
+### Ejercicio guiado: agregar una tarjeta
+
+1. Copiá el SVG a `public/miradas/` y anotá su licencia en `public/miradas/LICENSE`.
+2. Agregá `{ id, image }` al nivel que corresponda (`REWARDS`, `FACES` o `EMOTIONS`) en
+   `src/games/miradas/config.ts`.
+3. Agregá el título y la instrucción para el adulto en `src/content/es/miradas.ts`, dentro de
+   `copy.cards`, y el texto de la emoción en `copy.emotions` si es de Nivel 3.
+4. Revisá que el id y la imagen no se repitan con las demás tarjetas y ejecutá `pnpm test`.
+5. Probá la tarjeta en el navegador en el nivel correspondiente y ejecutá `pnpm check`.
 
 ## Cómo funciona Mira y Dime
 

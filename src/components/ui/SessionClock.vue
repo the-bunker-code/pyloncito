@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-  <p class="session-clock" role="timer" :aria-label="label">
+  <p class="session-clock" role="timer" :aria-label="`${label}: ${text}`">
     <Icon name="clock" :size="18" :stroke-width="2" />
     <span>{{ text }}</span>
   </p>

@@ -242,9 +242,6 @@ compartidos para que ningún juego tenga que resolverlos por su cuenta.
 Excepción: Mira y Dime y Miradas abren sus ajustes con un clic directo en el engranaje.
 El resto de la serie mantiene el gate de adultos de 3 s.
 
-Excepción: Mira y Dime abre sus ajustes con un clic directo en el engranaje. El resto de la
-serie mantiene el gate de adultos de 3 s.
-
 ## 7. Diseño, Tailwind y 4K
 
 - Tailwind 4 con `@tailwindcss/vite`; no `@astrojs/tailwind` (deprecado).
@@ -388,18 +385,19 @@ manual o en PR a `main`.
 
 ## 12. Riesgos
 
-| Riesgo                                     | Mitigación                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| La reescritura pierde comportamiento sutil | Reglas y tests primero, juego por juego, capturas de paridad              |
-| `miradas` no tiene commits                 | Baseline antes de empezar                                                 |
-| Tailwind + CSS custom se pisan             | Tailwind solo layout; CSS semántico para piezas                           |
-| CSP rompe islas Vue/Astro                  | Probar en build; E2E falla con violaciones                                |
-| PWA con la versión de Astro                | Verificar en fase 0; si no, SW propio                                     |
-| 4K con UI diminuta                         | Ancho máximo + `clamp()` + `3xl`; probar 3840×2160                        |
-| Voz distinta por dispositivo               | Preferencia de idioma + `VoiceTest` en ajustes                            |
-| Pruebas frenan el avance                   | Nivel A por fase; nivel B solo en fase 6                                  |
-| Juegos nuevos rompen la consistencia       | Registro único + `new-game` + requisitos de §6 en componentes compartidos |
-| Deploy público con IA accidental           | IA fuera de alcance; sin Worker ni claves                                 |
+| Riesgo                                        | Mitigación                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| La reescritura pierde comportamiento sutil    | Reglas y tests primero, juego por juego, capturas de paridad               |
+| `miradas` no tiene commits                    | Baseline antes de empezar                                                  |
+| Tailwind + CSS custom se pisan                | Tailwind solo layout; CSS semántico para piezas                            |
+| CSP rompe islas Vue/Astro                     | Probar en build; E2E falla con violaciones                                 |
+| PWA con la versión de Astro                   | Verificar en fase 0; si no, SW propio                                      |
+| 4K con UI diminuta                            | Ancho máximo + `clamp()` + `3xl`; probar 3840×2160                         |
+| Voz distinta por dispositivo                  | Preferencia de idioma + `VoiceTest` en ajustes                             |
+| Pruebas frenan el avance                      | Nivel A por fase; nivel B solo en fase 6                                   |
+| Juegos nuevos rompen la consistencia          | Registro único + `new-game` + requisitos de §6 en componentes compartidos  |
+| Deploy público con IA accidental              | IA fuera de alcance; sin Worker ni claves                                  |
+| Miradas puede quedar en espera tras los 5 min | Aceptado: el adulto puede tocar «Terminar»; se revisa si aparece una queja |
 
 ## 13. Criterio de aprobación final
 

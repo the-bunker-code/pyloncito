@@ -28,6 +28,19 @@ test('el inicio carga con tres niveles y el registro del hub lo enlaza', async (
   await expect(card).not.toContainText('Próximamente');
 });
 
+test('los nombres guardados se limpian y no inyectan HTML', async ({ page }) => {
+  await openMiradas(page, {
+    adults: 3,
+    names: ['<b>Ana</b>', 'A\u202EB\u200B', '👨‍👩‍👧'],
+  });
+
+  const values = await page
+    .locator('#miradas-screen-home .miradas-name__input')
+    .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+  expect(values).toEqual(['<b>Ana</b>', 'AB', '👨‍👩‍👧']);
+  await expect(page.locator('#miradas-screen-home .miradas-name b')).toHaveCount(0);
+});
+
 test('el inicio no genera scroll horizontal a 390 px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openMiradas(page, { adults: 3, names: ['Papá', 'Mamá', 'Ana'] });

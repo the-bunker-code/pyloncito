@@ -11,9 +11,12 @@ el cliente. El riesgo principal está en dependencias, contenido publicado y man
 - **Activos:** el sitio publicado, los ajustes locales, la decisión de consentimiento y la
   reputación del proyecto. No hay cuentas, pagos, backend ni datos personales en un servidor.
 - **Superficies:** dependencias de build, scripts de Astro/Vue, contenido de `public/`, datos
-  leídos de `localStorage`, voces de red de Web Speech API y GTM/GA4 solo tras consentimiento.
+  leídos de `localStorage`, texto libre del adulto (nombres de Miradas), voces de red de Web
+  Speech API y GTM/GA4 solo tras consentimiento.
 - **Riesgos principales:** XSS por HTML inyectado, dependencia comprometida, datos corruptos en
   `localStorage`, fuga de texto a un proveedor de voz de red y analítica que describa al niño.
+  Los nombres de Miradas se validan al leer, se dibujan como texto y pueden salir del dispositivo
+  si la voz elegida es de red; la voz local es la preferida.
 - **Mitigaciones:** CSP en dos capas, escape por defecto de Vue/Astro, validación de
   almacenamiento, consentimiento explícito, eventos con lista blanca y sin texto libre, y
   dependencias fijadas con `pnpm install --frozen-lockfile`.

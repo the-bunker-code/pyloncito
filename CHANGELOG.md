@@ -35,6 +35,14 @@ Todas las fechas usan ISO 8601. El formato sigue [Keep a Changelog](https://keep
 
 ### Corregido
 
+- Los nombres de Miradas se limpian por grafemas y se descartan caracteres de control, bidi y
+  ancho cero antes de guardarlos o leerlos en voz alta.
+- Los textos de Miradas son neutros en género y las emociones ya no imponen concordancia
+  masculina.
+- Las etiquetas accesibles del final y del reloj incluyen el valor que anuncian.
+- El progreso de Miradas formatea segundos y calcula barras en `rules.ts`, con pruebas.
+- `/miradas/*` tiene regla de caché en `_headers`.
+- `/privacidad/` detalla qué guarda Miradas y cuándo un nombre puede salir por una voz de red.
 - Lectura de `localStorage` rechaza `__proto__`, `constructor` y prototipos no planos.
 - Los textos de consigna y resultado salieron de `rules.ts`.
 - `/cookies/` ya no describe cookies de Hotjar inexistentes.
