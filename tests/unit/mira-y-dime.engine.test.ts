@@ -4,6 +4,7 @@ import { TIMING } from '../../src/games/mira-y-dime/config';
 import { copy } from '../../src/games/mira-y-dime/copy';
 import { createMiraEngine, type MiraEngine } from '../../src/games/mira-y-dime/engine';
 import { DEFAULT_SETTINGS } from '../../src/games/mira-y-dime/storage';
+import { foldLetter } from '../../src/games/mira-y-dime/typing';
 
 const spoken: string[] = [];
 
@@ -425,5 +426,118 @@ describe('consigna, voz y ajustes', () => {
     engine.chooseLevel('hard');
     expect(engine.state.settings.level).toBe('hard');
     expect(engine.state.screen).toBe('home');
+  });
+});
+
+describe('teclado', () => {
+  const letter = (value: string) => ({ kind: 'letter', letter: value }) as const;
+  const space = { kind: 'space' } as const;
+
+  function typeUnit(target: MiraEngine): void {
+    for (const char of nextPiece(target)) target.typeKey(letter(foldLetter(char)));
+  }
+
+  it('en Letras cada tecla correcta coloca una letra', async () => {
+    engine = fresh({ mode: 'letters' });
+    engine.startGame('letters');
+    await until(engine, 'answering');
+    const total = currentRound(engine).units.length;
+
+    for (let i = 0; i < total; i++) {
+      expect(engine.state.placed).toBe(i);
+      typeUnit(engine);
+    }
+    expect(engine.state.placed).toBe(total);
+    expect(engine.state.phase).toBe('solved');
+  });
+
+  it('en Sílabas la sílaba cae sola al completarse y el espacio no cuenta', async () => {
+    engine = fresh({ mode: 'syllables' });
+    engine.startGame('syllables');
+    await until(engine, 'answering');
+    const [first] = nextPiece(engine);
+
+    engine.typeKey(space);
+    expect(engine.state.misses).toBe(0);
+    engine.typeKey(letter(foldLetter(first!)));
+    expect(engine.state.typed).toBe(1);
+    expect(engine.state.placed).toBe(0);
+
+    engine.typeKey(space);
+    expect(engine.state.typed).toBe(1);
+    for (const char of [...nextPiece(engine)].slice(1)) engine.typeKey(letter(foldLetter(char)));
+    expect(engine.state.placed).toBe(1);
+    expect(engine.state.typed).toBe(0);
+  });
+
+  it('en Frases pide espacio entre palabras y la última cae sola', async () => {
+    engine = fresh({ mode: 'shortPhrase' });
+    engine.startGame('shortPhrase');
+    await until(engine, 'answering');
+    const units = currentRound(engine).units;
+
+    typeUnit(engine);
+    expect(engine.state.placed).toBe(0);
+    expect(engine.state.typed).toBe([...units[0]!].length);
+    engine.typeKey(space);
+    expect(engine.state.placed).toBe(1);
+    expect(engine.state.typed).toBe(0);
+
+    typeUnit(engine);
+    expect(engine.state.placed).toBe(units.length);
+    expect(engine.state.phase).toBe('solved');
+  });
+
+  it('dos teclas equivocadas activan la ayuda y la voz dice la letra', async () => {
+    engine = fresh({ mode: 'syllables' });
+    engine.startGame('syllables');
+    await until(engine, 'answering');
+    const expected = foldLetter([...nextPiece(engine)][0]!);
+    const wrong = expected === 'x' ? 'z' : 'x';
+
+    engine.typeKey(letter(wrong));
+    expect(engine.state.shake).toMatchObject({ value: wrong, slot: true });
+    expect(spoken.at(-1)).toBe('¡Casi! Otra vez.');
+    engine.typeKey(letter(wrong));
+    expect(engine.state.phase).toBe('helping');
+    engine.typeKey(letter(expected));
+    expect(engine.state.typed).toBe(0);
+
+    await until(engine, 'answering');
+    expect(engine.state.keyHint).toBe(true);
+    expect(spoken.at(-1)).toBe([...nextPiece(engine)][0]);
+    engine.typeKey(letter(expected));
+    expect(engine.state.keyHint).toBe(false);
+    expect(engine.state.typed).toBe(1);
+  });
+
+  it('un espacio antes de tiempo es un fallo suave y la ayuda dice “Espacio”', async () => {
+    engine = fresh({ mode: 'shortPhrase' });
+    engine.startGame('shortPhrase');
+    await until(engine, 'answering');
+
+    engine.typeKey(space);
+    expect(engine.state.misses).toBe(1);
+    expect(engine.state.placed).toBe(0);
+
+    typeUnit(engine);
+    engine.typeKey(letter('x'));
+    engine.typeKey(letter('x'));
+    await until(engine, 'answering');
+    expect(spoken.at(-1)).toBe(copy.voice.space);
+    engine.typeKey(space);
+    expect(engine.state.placed).toBe(1);
+  });
+
+  it('tocar la pieza descarta lo tecleado a medias', async () => {
+    engine = fresh({ mode: 'syllables' });
+    engine.startGame('syllables');
+    await until(engine, 'answering');
+
+    engine.typeKey(letter(foldLetter([...nextPiece(engine)][0]!)));
+    expect(engine.state.typed).toBe(1);
+    engine.choosePiece(nextPiece(engine));
+    expect(engine.state.placed).toBe(1);
+    expect(engine.state.typed).toBe(0);
   });
 });

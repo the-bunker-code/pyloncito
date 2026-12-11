@@ -12,6 +12,7 @@ export const copy = {
   lead: 'Cuatro modos para mirar, escuchar y armar. Sin prisa y sin publicidad.',
   greeting: '¡Hola! ¿Jugamos?',
   adultNote: 'Juegos tranquilos para disfrutar con un adulto cerca.',
+  keyboardNote: 'Usa el teclado de la PC o conecta un teclado bluetooth.',
   modes: {
     letters: {
       name: 'Letras',
@@ -87,6 +88,7 @@ export const copy = {
     build: buildLabel,
     almost: '¡Casi! Otra vez.',
     next: 'Esta sigue.',
+    space: 'Espacio.',
     great: '¡Muy bien!',
     sayIt: 'Ahora dilo tú.',
     saidIt: '¡Muy bien dicho!',
@@ -96,6 +98,7 @@ export const copy = {
     look: 'Mira.',
     helping: 'Esta sigue.',
     saying: 'Ahora dilo tú.',
+    space: 'Pulsa espacio.',
     answering: (placed: number, total: number) => `Van ${placed} de ${total}.`,
     slot: (position: number, value: string | null) =>
       value ? `Casilla ${position}, ${value}` : `Casilla ${position}, vacía`,
@@ -109,6 +112,7 @@ export const copy = {
     generalTips: [
       'Si elige mal, no digas “no”: tras dos intentos la voz muestra la pieza que sigue.',
       'Espera 5 segundos antes de ayudar.',
+      'Con teclado puede teclear las letras: espacio entre palabras, Enter para “Lo dijo” y flecha derecha para “Seguir”.',
       'Celebra el intento: lo importante es que termine contenta.',
     ],
   },

@@ -93,6 +93,10 @@ export const icons = {
       },
     },
   ],
+  'corner-down-left': [
+    { tag: 'path', attrs: { d: 'M20 5v6a4 4 0 0 1-4 4H5' } },
+    { tag: 'path', attrs: { d: 'm9 10-5 5 5 5' } },
+  ],
   'arrow-right': [
     { tag: 'path', attrs: { d: 'M5 12h14' } },
     { tag: 'path', attrs: { d: 'm12 5 7 7-7 7' } },
@@ -112,6 +116,14 @@ export const icons = {
         d: 'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
       },
     },
+  ],
+  keyboard: [
+    { tag: 'rect', attrs: { x: 2, y: 5, width: 20, height: 14, rx: 2 } },
+    {
+      tag: 'path',
+      attrs: { d: 'M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01' },
+    },
+    { tag: 'path', attrs: { d: 'M8 16h8' } },
   ],
   info: [
     { tag: 'circle', attrs: { cx: 12, cy: 12, r: 10 } },

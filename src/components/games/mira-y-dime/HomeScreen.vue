@@ -37,6 +37,11 @@ defineEmits<{
       <p class="bubble greeting__bubble">{{ copy.greeting }}</p>
     </div>
 
+    <p class="keyboard-note">
+      <Icon name="keyboard" :size="20" />
+      <span>{{ copy.keyboardNote }}</span>
+    </p>
+
     <div class="level-picker" role="group" :aria-label="copy.settings.level">
       <button
         v-for="level in LEVELS"

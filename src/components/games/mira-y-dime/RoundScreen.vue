@@ -1,22 +1,25 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import ClosingNotice from '../../ui/ClosingNotice.vue';
 import GameHeader from '../../ui/GameHeader.vue';
 import Icon from '../../ui/Icon.vue';
 import { levelById, modeById } from '../../../games/mira-y-dime/config';
 import { copy } from '../../../games/mira-y-dime/copy';
 import type { MiraState } from '../../../games/mira-y-dime/engine';
+import { expectedKey, readKey, type TypedKey } from '../../../games/mira-y-dime/typing';
 import type { GameEntry } from '../../../config/games';
 
 const props = defineProps<{ game: GameEntry; state: MiraState }>();
 const emit = defineEmits<{
   piece: [value: string];
+  key: [input: TypedKey];
   said: [value: boolean];
   repeat: [];
   settings: [];
   home: [];
 }>();
 const tray = ref<HTMLElement | null>(null);
+let tabbing = false;
 
 const round = computed(() => props.state.round);
 const isPhrase = computed(
@@ -37,10 +40,28 @@ const waiting = computed(() => props.state.phase === 'showing' || props.state.ph
 const tips = computed(() =>
   round.value ? [...copy.modes[round.value.mode].tips, ...copy.adult.generalTips] : [],
 );
+const typing = computed(() => {
+  const current = round.value;
+  const unit = current?.units[props.state.placed];
+  if (!current || unit === undefined) return null;
+  const { typed, keyHint } = props.state;
+  const letters = [...unit];
+  const expected = expectedKey(current.units, current.mode, props.state.placed, typed);
+  const space = expected?.kind === 'space';
+  if (typed === 0 && !keyHint) return null;
+  const hinted = keyHint && !space ? 1 : 0;
+  return {
+    done: letters.slice(0, typed).join(''),
+    hint: letters.slice(typed, typed + hinted).join(''),
+    rest: letters.slice(typed + hinted).join(''),
+    space,
+  };
+});
 const statusText = computed(() => {
   if (!round.value) return '';
   if (props.state.phase === 'showing') return copy.status.look;
   if (props.state.phase === 'helping') return copy.status.helping;
+  if (props.state.phase === 'answering' && typing.value?.space) return copy.status.space;
   if (props.state.phase === 'answering') {
     return `${round.value.question} ${copy.status.answering(
       props.state.placed,
@@ -59,6 +80,52 @@ async function choose(value: string): Promise<void> {
   if (!wasKeyboard || !(active instanceof HTMLElement) || active.isConnected) return;
   tray.value?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
 }
+
+/**
+ * Physical keyboard: letters type the answer, space closes a word, Enter
+ * confirms "said" and the right arrow moves on without it. Someone moving with Tab keeps the native behaviour of
+ * Enter and space on the focused control.
+ */
+function onKeydown(event: KeyboardEvent): void {
+  if (event.defaultPrevented || event.isComposing) return;
+  if (props.state.screen !== 'game' || document.querySelector('dialog:modal')) return;
+  const target = event.target instanceof HTMLElement ? event.target : null;
+  if (target?.closest('input, textarea, select, [contenteditable]')) return;
+
+  const input = readKey(event);
+  if (!input) return;
+  if (input.kind === 'tab') {
+    tabbing = true;
+    return;
+  }
+  if (input.kind === 'letter') {
+    tabbing = false;
+    emit('key', input);
+    return;
+  }
+
+  if (input.kind === 'next') {
+    if (props.state.phase !== 'saying') return;
+    event.preventDefault();
+    emit('said', false);
+    return;
+  }
+
+  const onControl = tabbing && target?.closest('button, a, summary') != null;
+  if (input.kind === 'enter') {
+    if (onControl || props.state.phase !== 'saying') return;
+    event.preventDefault();
+    emit('said', true);
+    return;
+  }
+  if (!isPhrase.value || props.state.phase !== 'answering') return;
+  if (onControl && props.state.typed === 0) return;
+  event.preventDefault();
+  emit('key', input);
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown));
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 </script>
 
 <template>
@@ -132,23 +199,47 @@ async function choose(value: string): Promise<void> {
 
           <div class="table" :class="{ 'table--words': isPhrase }">
             <div class="slots">
-              <span
-                v-for="(unit, index) in round.units"
-                :key="`${round.object.id}-${index}`"
-                class="slot"
-                role="group"
-                :aria-label="copy.status.slot(index + 1, index < state.placed ? unit : null)"
-                :class="{
-                  'is-filled': index < state.placed,
-                  'is-landing': index === state.placed - 1,
-                  'is-next': index === state.placed,
-                }"
-              >
-                <template v-if="index < state.placed">{{ unit }}</template>
-                <span v-else-if="round.guide" class="slot__guide" aria-hidden="true">
-                  {{ unit }}
+              <template v-for="(unit, index) in round.units" :key="`${round.object.id}-${index}`">
+                <span
+                  class="slot"
+                  role="group"
+                  :aria-label="copy.status.slot(index + 1, index < state.placed ? unit : null)"
+                  :class="{
+                    'is-filled': index < state.placed,
+                    'is-landing': index === state.placed - 1,
+                    'is-next': index === state.placed,
+                    'is-nudged': index === state.placed && state.shake?.slot,
+                  }"
+                >
+                  <template v-if="index < state.placed">{{ unit }}</template>
+                  <span
+                    v-else-if="index === state.placed && typing"
+                    class="slot__typing"
+                    aria-hidden="true"
+                  >
+                    <span>{{ typing.done }}</span>
+                    <span v-if="typing.hint" class="slot__hint">{{ typing.hint }}</span>
+                    <span
+                      v-if="typing.rest"
+                      class="slot__guide"
+                      :class="{ 'slot__rest--hidden': !round.guide }"
+                      >{{ typing.rest }}</span
+                    >
+                  </span>
+                  <span v-else-if="round.guide" class="slot__guide" aria-hidden="true">
+                    {{ unit }}
+                  </span>
                 </span>
-              </span>
+                <span
+                  v-if="isPhrase && index < round.units.length - 1"
+                  class="slot-space"
+                  :class="{
+                    'is-active': index === state.placed && typing?.space,
+                    'is-hint': state.keyHint,
+                  }"
+                  aria-hidden="true"
+                ></span>
+              </template>
             </div>
           </div>
 
@@ -168,8 +259,13 @@ async function choose(value: string): Promise<void> {
               :aria-disabled="saidDisabled"
               @click="$emit('said', true)"
             >
-              <Icon name="check" :size="28" :stroke-width="3" />
-              {{ copy.actions.said }}
+              <span class="said-button__label">
+                <Icon name="check" :size="28" :stroke-width="3" />
+                {{ copy.actions.said }}
+              </span>
+              <span class="keycap" aria-hidden="true">
+                <Icon name="corner-down-left" :size="18" :stroke-width="3" />
+              </span>
             </button>
             <button
               type="button"
@@ -177,8 +273,13 @@ async function choose(value: string): Promise<void> {
               :aria-disabled="saidDisabled"
               @click="$emit('said', false)"
             >
-              <Icon name="arrow-right" :size="28" :stroke-width="3" />
-              {{ copy.actions.next }}
+              <span class="said-button__label">
+                <Icon name="arrow-right" :size="28" :stroke-width="3" />
+                {{ copy.actions.next }}
+              </span>
+              <span class="keycap" aria-hidden="true">
+                <Icon name="arrow-right" :size="18" :stroke-width="3" />
+              </span>
             </button>
           </div>
 

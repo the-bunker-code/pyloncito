@@ -155,6 +155,7 @@ onBeforeUnmount(() => engine.dispose());
         :game="game"
         :state="engine.state"
         @piece="engine.choosePiece"
+        @key="engine.typeKey"
         @said="engine.confirmSaid"
         @repeat="engine.repeatQuestion"
         @settings="openSettings('game')"
